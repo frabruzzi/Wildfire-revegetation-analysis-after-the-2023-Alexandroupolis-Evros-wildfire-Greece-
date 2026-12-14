@@ -1,0 +1,16 @@
+# Alternativa a environment.yml con pip (python >= 3.10)
+numpy
+pandas
+xarray
+rioxarray
+rasterio
+geopandas
+shapely>=2
+pyproj
+matplotlib
+pyyaml
+python-dotenv
+tqdm
+ipykernel
+earthengine-api>=1.5
+geemap

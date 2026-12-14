@@ -1,0 +1,25 @@
+# Ambiente conda consigliato (su Windows evita problemi di installazione di GDAL/rasterio/geopandas)
+#   conda env create -f environment.yml
+#   conda activate wildfire
+#   pip install -e .
+name: wildfire
+channels:
+  - conda-forge
+dependencies:
+  - python=3.12
+  - numpy
+  - pandas
+  - xarray
+  - rioxarray
+  - rasterio
+  - geopandas
+  - shapely>=2
+  - pyproj
+  - matplotlib
+  - pyyaml
+  - python-dotenv
+  - tqdm
+  - jupyterlab
+  - ipykernel
+  - earthengine-api>=1.5
+  - geemap

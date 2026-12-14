@@ -1,0 +1,34 @@
+# Dati (troppo grandi per GitHub: si rigenerano con gli script)
+data/raw/*
+data/processed/*
+data/*.log
+!data/raw/.gitkeep
+!data/processed/.gitkeep
+!data/raw/README.md
+
+# Archivi e copie del progetto
+*.zip
+wildfire-revegetation/
+
+# Credenziali e configurazione locale
+.env
+
+# Python / Jupyter
+__pycache__/
+*.py[cod]
+*.egg-info/
+.ipynb_checkpoints/
+.venv/
+venv/
+
+# Editor e sistema
+.vscode/settings.json
+.DS_Store
+Thumbs.db
+
+# LaTeX build files
+report/*.aux
+report/*.log
+report/*.out
+report/*.fls
+report/*.fdb_latexmk

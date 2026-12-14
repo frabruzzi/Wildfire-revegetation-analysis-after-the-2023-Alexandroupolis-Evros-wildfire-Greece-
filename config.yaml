@@ -1,0 +1,56 @@
+# Project parameters: everything that can be changed lives here, not in the code.
+
+event:
+  code: EMSR686
+  name: "Alexandroupolis–Evros wildfire (Greece)"
+  fire_start: "2023-08-19"
+
+ems:
+  zip: data/raw/EMSR686_products.zip
+  product: EMSR686_AOI01_DEL_MONIT09      # last monitoring product = final perimeter
+  burn_layer: observedEventA
+  burn_notation: "Burnt area"
+  previous_layer: previousObservedEventA  # previous fire, excluded from the control
+
+grid:
+  crs: "EPSG:32635"    # UTM 35N, the native CRS of the Sentinel-2 tiles 35TLF/35TMF
+  res: 20              # m
+  buffer_m: 2000       # buffer around the perimeter (control area)
+
+sentinel2:
+  collection: COPERNICUS/S2_SR_HARMONIZED   # L2A with the +1000 offset already removed
+  start: "2019-01-01"
+  end: "2026-12-01"                         # excluded
+  max_scene_cloud: 80          # coarse filter on the cloud cover of the whole scene (%)
+  scl_valid: [2, 4, 5]         # dark area (severely burnt), vegetation, not vegetated
+  cloud_score_plus: true       # additional Cloud Score+ mask
+  cs_threshold: 0.60           # pixel valid if cs_cdf >= threshold
+  aggregate_10m: true          # B02/B03/B04/B08: 2x2 mean from 10 to 20 m instead of nearest neighbour
+  indices: [nbr, ndvi, ndmi]
+  scale_factor: 10000          # indices stored as int16 = index x 10000
+
+reference_composites:          # reflectance composites for RGB and visual checks
+  pre:
+    years: [2019, 2020, 2021, 2022]
+    season: ["08-15", "09-30"]
+  post:
+    years: [2023]
+    season: ["09-05", "09-30"]   # after the last EMS observation (03/09/2023)
+  bands: [B2, B3, B4, B8A, B11, B12]
+
+ancillary:
+  corine: COPERNICUS/CORINE/V20/100m/2018
+  dem: COPERNICUS/DEM/GLO30
+  era5: ECMWF/ERA5_LAND/MONTHLY_AGGR
+  era5_start: "1990-10-01"
+
+download:
+  tile_px: 512         # side of the blocks requested from GEE; 1024 exceeded the per-request memory ("User memory limit exceeded")
+  workers: 6           # parallel requests
+  high_volume: true    # GEE "high-volume" endpoint, recommended for many requests
+
+paths:
+  raw: data/raw
+  processed: data/processed
+  monthly: data/processed/s2_monthly
+  monthly_soil: data/processed/s2_monthly_soil

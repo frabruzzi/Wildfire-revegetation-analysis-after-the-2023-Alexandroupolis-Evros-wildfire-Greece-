@@ -1,0 +1,283 @@
+\documentclass[10pt,a4paper,twocolumn]{article}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[a4paper,margin=1.8cm,columnsep=0.6cm]{geometry}
+\usepackage{amsmath}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{siunitx}
+\usepackage{caption}
+\usepackage{xcolor}
+\usepackage[hidelinks]{hyperref}
+\usepackage{titlesec}
+
+\sisetup{group-separator={,},group-minimum-digits=4}
+\captionsetup{font=small,labelfont=bf}
+\titleformat{\section}{\normalfont\large\bfseries}{\thesection}{0.6em}{}
+\titleformat{\subsection}{\normalfont\normalsize\bfseries}{\thesubsection}{0.6em}{}
+\setlength{\textfloatsep}{8pt plus 2pt minus 2pt}
+\setlength{\dbltextfloatsep}{8pt plus 2pt minus 2pt}
+
+% Figures produced by the notebooks are read from ../figures first;
+% report/figures holds copies used when the notebooks have not been re-run.
+\graphicspath{{../figures/}{figures/}}
+
+\title{\vspace{-1.2cm}\textbf{Burn severity and three years of revegetation after the 2023 Alexandroupolis--Evros wildfire (Greece): a Sentinel-2 assessment}}
+\author{Francesco Bruzzi\\
+\small Physical Sensors and Systems for Environmental Imaging -- Optical Remote Sensing, University of Milano-Bicocca}
+\date{December 2026}
+
+\begin{document}
+\twocolumn[{\maketitle
+\begin{center}\textbf{Abstract}\end{center}\vspace{-6pt}
+
+\noindent The August 2023 Alexandroupolis--Evros wildfire burnt about \SI{94000}{ha} of forest, shrubland and farmland in north-eastern Greece (Copernicus EMS activation EMSR686). We use the full Sentinel-2 L2A archive (2019--2026) to map burn severity and to follow the recovery of natural vegetation for three years, separating the effect of severity from that of vegetation type and checking whether soil, rainfall and topography add explanatory power. Severity was high over 39\% of the perimeter. Recovery of the residual dNBR is fast in the first year and then slows sharply: in the high-severity class about 86\% of the initial deficit is recovered at the fitted plateau, with a characteristic time of about one year. Vegetation type is the main factor after severity: resprouting broadleaf forest recovers 89\% of the deficit, coniferous forest only 67\%. The recovery is strongly seasonal: green cover is almost restored in spring, while a summer deficit and an excess of bare soil persist, pointing to the lack of woody, evergreen cover. Soil, spatial rainfall and aspect explain little beyond a generic geographic gradient. The main limitations are the short post-fire period, which makes the plateau an extrapolation, the coarse vegetation map and the absence of field validation.
+\par\vspace{10pt}
+}]
+
+
+
+\section{Introduction}
+
+Large Mediterranean wildfires are followed by a rapid but uneven return of vegetation. How quickly a burnt area recovers matters for erosion risk, carbon balance and post-fire management, and depends on fire severity, on the regenerative strategy of the dominant species (resprouters versus obligate seeders) and on post-fire weather \cite{pausas2014,veraverbeke2010}. Optical satellite time series are the only practical way to observe these processes over tens of thousands of hectares.
+
+The Alexandroupolis--Evros fire started on 19 August 2023 and became the largest wildfire recorded in the European Union. It burnt a mosaic of oak forests, pine stands, maquis and farmland in the Evros region. A first draft of this project computed severity and a recovery ratio, but it compared areas of different vegetation type without separating their seasonal cycles, mixed cultivated fields with natural vegetation, and used soil and climate data at resolutions that could not support the conclusions drawn from them. This report presents a revised analysis that addresses those problems.
+
+The \textbf{aim} is to describe the post-fire revegetation dynamics with Sentinel-2 data and to identify which factors control them. Three questions guide the work:
+\begin{itemize}\itemsep0pt
+\item[\textbf{Q1}] How severe was the fire, and where?
+\item[\textbf{Q2}] How fast does vegetation recover, and how does recovery change with severity and vegetation type?
+\item[\textbf{Q3}] Do climate, soil and topography explain differences in recovery?
+\end{itemize}
+
+\section{Methods and Data}
+
+\subsection{Study area and data}
+
+The study area is the final EMS perimeter (product MONIT09, \SI{93881}{ha}) plus a \SI{2}{km} buffer that hosts the control area. All data were obtained through Google Earth Engine and brought onto a single UTM 35N grid at \SI{20}{m} ($3105\times2527$ pixels), so that every pixel coincides across dates and datasets (Table~\ref{tab:data}).
+
+\begin{table}[t]
+\centering\footnotesize
+\caption{Data used in the analysis.}
+\label{tab:data}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{3.1cm}>{\raggedright\arraybackslash}p{1.7cm}>{\raggedright\arraybackslash}p{3.0cm}@{}}
+\toprule
+Data & Resolution & Use \\
+\midrule
+Sentinel-2 L2A (harmonized), SCL, Cloud Score+ \cite{pasquarella2023} & \SI{20}{m}, monthly 2019--2026 & NBR, NDVI, NDMI, BSI, bare/dark fractions \\
+Copernicus EMS EMSR686 & vector & burnt perimeter, previous fire \\
+CORINE Land Cover 2018 & \SI{100}{m} & vegetation type, exclusions \\
+Copernicus DEM GLO-30 & \SI{30}{m} & slope, aspect, elevation \\
+ERA5-Land \cite{munoz2021} & $\approx$\SI{9}{km} & rainfall series and maps \\
+SoilGrids 2.0 \cite{poggio2021} & \SI{250}{m} & clay, sand, organic carbon, coarse fragments \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Sentinel-2 scenes were masked pixel by pixel with the scene classification (SCL classes 2, 4 and 5 kept) and Cloud Score+, and reduced to monthly median composites. Data availability is good: 94 of the 95 months have valid observations over at least 80\% of the burnt area. The pre-fire reference composite (15 August--30 September, 2019--2022) has a median of 50 valid observations per pixel; the post-fire composite (5--30 September 2023) only 6, which makes it the weakest link of the severity map.
+
+\subsection{Spectral indices}
+
+Vegetation condition is described with normalised differences of Sentinel-2 bands: the Normalized Burn Ratio $\mathrm{NBR}=(B8A-B12)/(B8A+B12)$, which contrasts near infrared (high for healthy leaves) with shortwave infrared (high for dry, burnt or bare surfaces); NDVI $=(B8-B4)/(B8+B4)$, sensitive to green leaf cover; NDMI $=(B8A-B11)/(B8A+B11)$, sensitive to canopy water. A fire lowers all three; their return towards pre-fire values measures recovery.
+
+\subsection{Analysis}
+
+The analysis is deliberately simple; the emphasis is on controlling confounding factors rather than on sophisticated algorithms.
+
+\textbf{Severity.} Severity is measured by the difference between pre- and post-fire NBR (dNBR) and classified with the USGS thresholds \cite{key2006}. The dNBR is corrected by subtracting its median over a control area of unburnt natural vegetation (a ring from \SI{500}{m} to \SI{2}{km} outside the perimeter, natural CORINE classes only, pre-fire NDVI $>0.3$), which removes the difference between the two dates due to weather and phenology \cite{parks2014}. Relative indices (RdNBR, RBR \cite{miller2007,parks2014}) are computed for comparison.
+
+\textbf{Strata and exclusions.} Recovery is analysed in strata defined by the September 2023 severity class and by the CORINE vegetation group. Agricultural land is excluded, because its signal follows sowing and harvest, together with non-vegetated land, unburnt islands, pixels without data and an earlier fire scar. The analysed area is \SI{73852}{ha} (78.7\% of the perimeter); farmland accounts for \SI{16216}{ha} (17.3\%), unburnt islands for 2.7\%, other land use and missing data for 1.3\%. The control covers \SI{13832}{ha}.
+
+\textbf{Residual deficit.} For each stratum and month we take the median index value, subtract the pre-fire climatology of the same calendar month (removing seasonality) and then subtract the anomaly of the control of the same vegetation type (removing the weather of that year). The result, with the sign changed, is the \emph{residual deficit} $R(t)$: for NBR it equals the initial dNBR right after the fire and zero when the stratum behaves like unburnt vegetation. The recovered fraction is $P = 100\,(1-R/R_0)$.
+
+\textbf{Recovery model.} Because the curves flatten after the first year, a linear trend or an exponential decaying to zero would be misleading. We fit $R(t)=R_\infty+(R_0-R_\infty)\,e^{-t/\tau}$, where $\tau$ is the time scale of the fast phase and $R_\infty$ the plateau deficit; $P_\infty=100(1-R_\infty/R_0)$ is the fraction recovered at the plateau.
+
+\textbf{Ground cover.} Where vegetation is missing, Sentinel-2 sees what covers the ground. We use the monthly fraction of observations classified by SCL as \emph{not vegetated} (class 5) and \emph{dark area} (class 2, ash and char) \cite{mainknorn2017}, and the Bare Soil Index \cite{rikimaru2002}, all expressed as excess over the control.
+
+\textbf{Testing other factors.} Soil and rainfall vary smoothly in space and can therefore mimic any geographic gradient. Their contribution is judged by the gain in cross-validated $R^2$ ($\Delta R^2_\mathrm{cv}$) that they bring to a linear model of the 2026 recovered fraction over a model containing position only, with 5~km spatial blocks to avoid inflation by spatial autocorrelation \cite{roberts2017}. The decision threshold ($\Delta R^2_\mathrm{cv}\geq0.02$ in most vegetation types) was set before looking at the results.
+
+\section{Results}
+
+\subsection{Burn severity (Q1)}
+
+The control offset is small ($+0.047$), thanks to the four-year pre-fire reference. Inside the perimeter 95.3\% of the pixels exceed a corrected dNBR of 0.1, against 5.7\% in the control, so the Sentinel-2 map and the independent EMS perimeter agree well. High severity covers 39\% of the perimeter (Table~\ref{tab:sev}, Fig.~\ref{fig:sev}) and forms large continuous patches in the central and north-eastern part of the fire. Coniferous stands burnt most severely (65\% high severity), followed by shrubland (49\%) and broadleaf forest (45\%), while farmland burnt mostly at low to moderate severity.
+
+\begin{table}[t]
+\centering\small
+\caption{Area per USGS severity class inside the EMS perimeter (corrected dNBR). A further \SI{313}{ha} have no valid data.}
+\label{tab:sev}
+\begin{tabular}{@{}lcrr@{}}
+\toprule
+Class & dNBR & ha & \% \\
+\midrule
+Enhanced regrowth & $<-0.10$ & 115 & 0.1 \\
+Unburned & $-0.10$--$0.10$ & 4,278 & 4.6 \\
+Low & $0.10$--$0.27$ & 15,925 & 17.0 \\
+Moderate-low & $0.27$--$0.44$ & 19,420 & 20.8 \\
+Moderate-high & $0.44$--$0.66$ & 17,499 & 18.7 \\
+High & $>0.66$ & 36,328 & 38.8 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=0.82\textwidth]{02_severity_maps.png}
+\caption{Corrected dNBR, RBR, RdNBR and USGS severity classes; the black line is the EMS perimeter. Coordinates are UTM 35N (m).}
+\label{fig:sev}
+\end{figure*}
+
+The exclusions are not marginal: farmland makes up 17\% of the perimeter, concentrated in the plains on the western and southern edges. Including it, as in the draft, would have mixed a crop calendar into the recovery curves. The exclusion was verified rather than assumed: before the fire, burnt and unburnt fields both showed a summer NDVI drop of about 0.24 (harvest), against 0.00--0.02 for natural vegetation, and from 2025 burnt fields became indistinguishable from unburnt ones (difference 0.011), while burnt natural vegetation remained far from its control ($-0.10$).
+
+\subsection{Recovery trajectories (Q2)}
+
+All severity classes follow the same pattern: a steep decline of the residual deficit during the first post-fire year, a slower decline in the second and an almost flat third year (Fig.~\ref{fig:model}). In the high-severity class the deficit decreased by 0.42 between September 2023 and September 2024, by 0.17 in the following year and by only 0.05 in 2025--2026.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{03_asymptotic_model.png}
+\caption{Monthly residual dNBR (dots) and fitted asymptotic model (lines) for the four burnt severity classes, natural vegetation pooled. Dotted lines are the fitted plateaus $R_\infty$.}
+\label{fig:model}
+\end{figure}
+
+Table~\ref{tab:fit} summarises the model. In relative terms the most severe class recovers \emph{more} (86\% at the plateau) than the low class (59\%), but it starts from a deficit almost five times larger, so in absolute terms it remains the most damaged. The low and moderate-low classes are poorly described by the model ($R^2\approx0.5$): their deficit is small and barely decreases. This is compatible with delayed mortality of trees whose crowns were scorched but not consumed, which the September 2023 dNBR cannot detect; without field data it remains a hypothesis.
+
+\begin{table}[t]
+\centering\small
+\caption{Asymptotic recovery model for the residual dNBR. Top: natural vegetation pooled, by severity. Bottom: high severity, by vegetation type.}
+\label{tab:fit}
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}lrrrrr@{}}
+\toprule
+Stratum & $R_0$ & $R_\infty$ & $P_\infty$ (\%) & $\tau$ (yr) & $R^2$ \\
+\midrule
+Low & 0.21 & 0.09 & 59 & 1.07 & 0.53 \\
+Moderate-low & 0.37 & 0.13 & 65 & 1.40 & 0.51 \\
+Moderate-high & 0.57 & 0.10 & 83 & 1.15 & 0.82 \\
+High & 0.98 & 0.14 & 86 & 1.05 & 0.91 \\
+\midrule
+Broadleaf forest & 0.99 & 0.11 & 89 & 1.15 & 0.90 \\
+Shrubland, maquis & 0.91 & 0.13 & 85 & 0.88 & 0.91 \\
+Grassland, pasture & 0.89 & 0.16 & 82 & 0.68 & 0.85 \\
+Mixed forest & 1.04 & 0.19 & 82 & 1.17 & 0.88 \\
+Coniferous forest & 1.02 & 0.33 & 67 & 0.91 & 0.80 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Among vegetation types, the contrast is between broadleaf forest, dominated by oaks that resprout from stumps and roots (89\% recovered), and coniferous forest, dominated by pines that must regenerate from seed (67\%). The summer deficit of conifers did not decrease between 2025 and 2026 (0.43 and 0.41), which suggests that regeneration is slow or failing after crown fire. Grassland and shrubland recover fastest ($\tau<1$~yr), as expected for vegetation with short life cycles.
+
+The spatial pattern (Fig.~\ref{fig:maps}) confirms the class averages: most of the area turns green by September 2024, while patches of persistent deficit remain in the north-eastern sector. The median pixel recovered 67\% of its September 2023 deficit by September 2026, and only \SI{18233}{ha} of \SI{73557}{ha} exceed 80\%.
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=\textwidth]{03_recovery_maps.png}
+\caption{Residual dNBR in September 2023--2026 and percentage of the September 2023 deficit recovered by September 2026 (analysed pixels only).}
+\label{fig:maps}
+\end{figure*}
+
+\subsection{Seasonality and ground cover}
+
+The monthly residuals around the model in Fig.~\ref{fig:model} are not noise: every year the deficit is low in spring and high in late summer. Table~\ref{tab:season} compares the two seasons. In April--May 2026 the high-severity class is close to its control (0.11), whereas in August--September it is still 0.27. The burnt areas are now covered by herbs and shrubs that green up in spring like the surrounding forest but dry out in summer, while the evergreen and deciduous canopy of the control stays green. Comparing indices supports this reading: in the moderate classes NDVI is about 10 points ahead of NBR, the signature of a herbaceous layer, while in the high class NBR, NDVI and NDMI agree (75--78\%).
+
+\begin{table}[t]
+\centering\small
+\caption{Mean residual dNBR in spring and late summer, high severity.}
+\label{tab:season}
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}lrrrrrr@{}}
+\toprule
+ & \multicolumn{3}{c}{Apr--May} & \multicolumn{3}{c}{Aug--Sep} \\
+\cmidrule(lr){2-4}\cmidrule(l){5-7}
+Stratum & 2024 & 2025 & 2026 & 2024 & 2025 & 2026 \\
+\midrule
+All natural & 0.57 & 0.15 & 0.11 & 0.50 & 0.32 & 0.27 \\
+Broadleaf & 0.62 & 0.15 & 0.14 & 0.53 & 0.34 & 0.27 \\
+Shrubland & 0.44 & 0.12 & 0.06 & 0.44 & 0.27 & 0.23 \\
+Grassland & 0.37 & 0.09 & 0.06 & 0.41 & 0.30 & 0.24 \\
+Mixed forest & 0.69 & 0.20 & 0.16 & 0.62 & 0.42 & 0.36 \\
+Coniferous & 0.59 & 0.25 & 0.20 & 0.59 & 0.43 & 0.42 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The ground-cover indicators tell the same story from the other side (Fig.~\ref{fig:soil}). Right after the fire the share of surface classified as bare soil rose by 80--85 percentage points over the control in the high-severity class, and BSI by 0.5. Both declined over the following two years, but in summer 2026 an excess of bare soil of 10--48 points and a BSI excess of 0.08--0.21 remain, increasing with severity. These areas stay the most exposed to erosion with the autumn rains. Freshly deposited ash was mostly classified by SCL as \emph{not vegetated} rather than as \emph{dark area}, so the ash stage cannot be separated from the bare-soil stage.
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=\textwidth]{03_ground_cover.png}
+\caption{Excess over the control of SCL dark areas (left), SCL bare soil (centre) and BSI (right), by severity class. Thin lines: monthly values; thick lines: 12-month moving average computed separately before and after the fire (red line).}
+\label{fig:soil}
+\end{figure*}
+
+\subsection{Climate and spatial factors (Q3)}
+
+The hydrological years after the fire were contrasted: 2024 close to normal ($-5\%$ rainfall with respect to 1991--2020), 2025 dry ($-27\%$), 2026 wet ($+31\%$). The year-to-year reduction of the deficit (0.42, 0.17, 0.05 in the high class) follows the time elapsed since the fire, not rainfall: the dry year did not stop recovery and the wet year did not accelerate it. The unburnt control shows a negative NBR anomaly of about $-0.05$ during the dry period 2023--2025, which the control correction removes from the burnt strata. However, the control anomaly stays negative (down to $-0.07$) during the wet 2026, so its link to rainfall is not straightforward.
+
+Spatially, ERA5-Land provides only about 20 distinct cells over the burnt area, and the spatial spread of rainfall (51~mm) is about a fifth of the variation between years (228~mm). Table~\ref{tab:cv} reports the block cross-validation. Position alone explains almost nothing ($R^2_\mathrm{cv}\leq0.044$). Severity is the most informative factor in three vegetation types; soil passes the 0.02 threshold in only two of four, rainfall in one. Coniferous forest covers only 16 blocks and was not tested. Soil terciles of clay and organic carbon produce almost overlapping recovery curves, and slope aspect has no relevant effect ($R_\infty$ between 0.13 and 0.16 for the four aspects).
+
+\begin{table}[t]
+\centering\small
+\caption{Spatial-block cross-validation of the 2026 recovered fraction: $R^2_\mathrm{cv}$ of position alone and gain $\Delta R^2_\mathrm{cv}$ of each factor.}
+\label{tab:cv}
+\setlength{\tabcolsep}{3.5pt}
+\begin{tabular}{@{}lrrrrr@{}}
+\toprule
+Vegetation & Pos. & Soil & Rain & Topo. & Sev. \\
+\midrule
+Broadleaf & 0.037 & 0.037 & 0.050 & 0.045 & 0.184 \\
+Mixed forest & 0.021 & 0.011 & $-$0.003 & 0.005 & 0.134 \\
+Shrubland & 0.012 & 0.058 & 0.000 & 0.017 & $-$0.012 \\
+Grassland & 0.044 & 0.012 & $-$0.008 & 0.007 & 0.149 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Discussion and Conclusions}
+
+\subsection{Discussion}
+
+The results answer the three questions consistently, but several of them rest on assumptions that deserve a critical look.
+
+\textbf{The plateau is partly an extrapolation.} With three years of data, the end of the series lies above the fitted $R_\infty$ (Fig.~\ref{fig:model}), so $P_\infty$ is a projection of the current slow-down rather than an observed state. Recovery may continue slowly for decades as trees grow back, or stall where regeneration failed; the model cannot distinguish the two. The 86\% recovered at the plateau should also not be confused with the 67\% median recovery of individual pixels in September 2026: the first describes a stratum median over all months, the second a single, late-summer date in which the seasonal deficit is at its maximum, and pixel ratios are noisy where the initial deficit was small.
+
+\textbf{Recovery of what?} Spectral indices measure green cover and canopy water, not biomass or structure. A shrub layer can bring NBR close to the control while the forest is still absent. The seasonal analysis is the most robust evidence we have that woody cover is still missing; the 2026 spring values alone would suggest an almost complete recovery.
+
+\textbf{The control is imperfect.} The control ring is dominated by broadleaf forest (51\%), whereas the burnt area is dominated by shrubland and mixed forest, which is why deficits are corrected with the control of the same vegetation type. The dNBR offset varies between groups (0.001 for grassland, 0.056 for broadleaf), so the single offset used for the severity classes slightly overestimates severity in grassland. Before the fire the high-severity stratum was already greener than its control (NDVI $+0.06$), a reminder that burnt and unburnt areas are not random samples of the same landscape. In addition, the control NBR has remained below its pre-fire climatology since 2024, even in the wet 2026. If this decline is not caused by weather but by changes in the ring itself (lagged drought dieback, edge effects, logging), subtracting it makes the burnt strata look more recovered than they are, so the recovered fractions should be read as upper bounds.
+
+\textbf{The vegetation map limits the conclusions on vegetation type.} CORINE has a \SI{100}{m} resolution and a \SI{25}{ha} minimum mapping unit. The coniferous class covers only \SI{1522}{ha} of the burnt area, the borders between classes are imprecise, and many ``agricultural'' polygons are mosaics with natural vegetation. The contrast between resprouting oaks and seeding pines is ecologically plausible \cite{pausas2014} but rests on a small and uncertain sample.
+
+\textbf{Most of the spatial variability is unexplained.} Even the best model explains less than a fifth of the pixel-level variance. Soil and rainfall data are too coarse (\SI{250}{m} predictions and \SI{9}{km} cells) to explain differences at \SI{20}{m}; a weak soil signal cannot be ruled out, but it cannot be demonstrated with these data. Climate effects are confounded with time since fire: with three post-fire years, one per rainfall regime, no statistical separation is possible.
+
+\textbf{Severity and ground cover are classification-dependent.} The post-fire composite rests on few observations, and the SCL classes are produced by a threshold-based classifier that confuses leafless oaks with bare soil and shaded slopes with dark areas in winter. Expressing everything as excess over the control and using summer maps reduces, but does not remove, these artefacts; the bare-soil excess is, for example, not monotonic with severity (48 points in the moderate-high class, 31 in the high class).
+
+Finally, no field data (Composite Burn Index plots, regeneration surveys) were available, and post-fire interventions such as salvage logging or replanting are unknown; either could explain local anomalies in the maps.
+
+\subsection{Conclusions}
+
+Sentinel-2 monthly composites, corrected for seasonality and with an unburnt control of the same vegetation type, give a consistent picture of the first three years after the Evros fire. Severity was high over 39\% of the area. The vegetation response was fast: most of the spectral deficit disappeared within the first year, and by 2026 green cover in spring is close to that of unburnt areas. What has not recovered is the woody, evergreen component, visible as a persistent late-summer deficit, an excess of bare soil in the most severely burnt areas and a markedly slower recovery of coniferous stands. Severity and vegetation type are the factors that matter; soil, spatial rainfall and aspect add little at the available resolutions.
+
+These conclusions are robust in their direction but uncertain in their magnitude. A finer forest-type map (e.g.\ the Copernicus High Resolution Layers), structural information from Sentinel-1 or GEDI, field validation and a longer time series are needed to tell whether the coniferous plateau is a temporary phase or a lasting loss of forest cover.
+
+\vspace{4pt}
+\noindent\small\textbf{Code and data.} The processing chain (Python, Google Earth Engine) and the notebooks that produce every figure and table are in the project repository; all inputs are open data.
+
+\begin{thebibliography}{99}
+\footnotesize\setlength{\itemsep}{0pt}
+\bibitem{key2006} Key, C.H., Benson, N.C. (2006). Landscape assessment: ground measure of severity, the Composite Burn Index, and remote sensing of severity, the Normalized Burn Ratio. USDA Forest Service, RMRS-GTR-164-CD.
+\bibitem{mainknorn2017} Main-Knorn, M. et al. (2017). Sen2Cor for Sentinel-2. Proc. SPIE 10427, Image and Signal Processing for Remote Sensing XXIII.
+\bibitem{miller2007} Miller, J.D., Thode, A.E. (2007). Quantifying burn severity in a heterogeneous landscape with a relative version of the delta Normalized Burn Ratio (dNBR). Remote Sensing of Environment 109, 66--80.
+\bibitem{munoz2021} Mu\~noz-Sabater, J. et al. (2021). ERA5-Land: a state-of-the-art global reanalysis dataset for land applications. Earth System Science Data 13, 4349--4383.
+\bibitem{parks2014} Parks, S.A., Dillon, G.K., Miller, C. (2014). A new metric for quantifying burn severity: the Relativized Burn Ratio. Remote Sensing 6, 1827--1844.
+\bibitem{pasquarella2023} Pasquarella, V.J. et al. (2023). Comprehensive quality assessment of optical satellite imagery using weakly supervised video learning. Proc. IEEE/CVF CVPR Workshops, 2125--2135.
+\bibitem{pausas2014} Pausas, J.G., Keeley, J.E. (2014). Evolutionary ecology of resprouting and seeding in fire-prone ecosystems. New Phytologist 204, 55--65.
+\bibitem{poggio2021} Poggio, L. et al. (2021). SoilGrids 2.0: producing soil information for the globe with quantified spatial uncertainty. SOIL 7, 217--240.
+\bibitem{rikimaru2002} Rikimaru, A., Roy, P.S., Miyatake, S. (2002). Tropical forest cover density mapping. Tropical Ecology 43, 39--47.
+\bibitem{roberts2017} Roberts, D.R. et al. (2017). Cross-validation strategies for data with temporal, spatial, hierarchical, or phylogenetic structure. Ecography 40, 913--929.
+\bibitem{veraverbeke2010} Veraverbeke, S., Lhermitte, S., Verstraeten, W.W., Goossens, R. (2010). The temporal dimension of differenced Normalized Burn Ratio (dNBR) fire/burn severity studies: the case of the large 2007 Peloponnese wildfires in Greece. Remote Sensing of Environment 114, 2548--2563.
+\end{thebibliography}
+
+\end{document}
