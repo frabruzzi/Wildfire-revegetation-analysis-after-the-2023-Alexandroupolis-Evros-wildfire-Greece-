@@ -16,6 +16,7 @@
 
 \sisetup{group-separator={,},group-minimum-digits=4}
 \captionsetup{font=small,labelfont=bf}
+\captionsetup[table]{position=below,skip=4pt}
 \titleformat{\section}{\normalfont\large\bfseries}{\thesection}{0.6em}{}
 \titleformat{\subsection}{\normalfont\normalsize\bfseries}{\thesubsection}{0.6em}{}
 \setlength{\textfloatsep}{8pt plus 2pt minus 2pt}
@@ -61,8 +62,6 @@ The study area is the final EMS perimeter (product MONIT09, \SI{93881}{ha}) plus
 
 \begin{table}[t]
 \centering\footnotesize
-\caption{Data used in the analysis.}
-\label{tab:data}
 \begin{tabular}{@{}>{\raggedright\arraybackslash}p{3.1cm}>{\raggedright\arraybackslash}p{1.7cm}>{\raggedright\arraybackslash}p{3.0cm}@{}}
 \toprule
 Data & Resolution & Use \\
@@ -75,6 +74,8 @@ ERA5-Land \cite{munoz2021} & $\approx$\SI{9}{km} & rainfall series and maps \\
 SoilGrids 2.0 \cite{poggio2021} & \SI{250}{m} & clay, sand, organic carbon, coarse fragments \\
 \bottomrule
 \end{tabular}
+\caption{Data used in the analysis.}
+\label{tab:data}
 \end{table}
 
 Sentinel-2 scenes were masked pixel by pixel with the scene classification (SCL classes 2, 4 and 5 kept) and Cloud Score+, and reduced to monthly median composites. Data availability is good: 94 of the 95 months have valid observations over at least 80\% of the burnt area. The pre-fire reference composite (15 August--30 September, 2019--2022) has a median of 50 valid observations per pixel; the post-fire composite (5--30 September 2023) only 6, which makes it the weakest link of the severity map.
@@ -107,8 +108,6 @@ The control offset is small ($+0.047$), thanks to the four-year pre-fire referen
 
 \begin{table}[t]
 \centering\small
-\caption{Area per USGS severity class inside the EMS perimeter (corrected dNBR). A further \SI{313}{ha} have no valid data.}
-\label{tab:sev}
 \begin{tabular}{@{}lcrr@{}}
 \toprule
 Class & dNBR & ha & \% \\
@@ -121,6 +120,8 @@ Moderate-high & $0.44$--$0.66$ & 17,499 & 18.7 \\
 High & $>0.66$ & 36,328 & 38.8 \\
 \bottomrule
 \end{tabular}
+\caption{Area per USGS severity class inside the EMS perimeter (corrected dNBR). A further \SI{313}{ha} have no valid data.}
+\label{tab:sev}
 \end{table}
 
 \begin{figure*}[t]
@@ -147,8 +148,6 @@ Table~\ref{tab:fit} summarises the model. In relative terms the most severe clas
 
 \begin{table}[t]
 \centering\small
-\caption{Recovery of the residual dNBR. $R_0$: deseasonalised deficit in September 2023; $R_{12}$, $P_{12}$ (\%): observed mean deficit and recovered fraction over the last 12 months; $R_\infty$, $P_\infty$ (\%): projected plateau; $\tau$ in years. Top: natural vegetation pooled, by severity. Bottom: high severity, by vegetation type.}
-\label{tab:fit}
 \setlength{\tabcolsep}{2.5pt}
 \begin{tabular}{@{}lrrrrrrr@{}}
 \toprule
@@ -166,6 +165,8 @@ Mixed forest & 0.98 & 0.27 & 72 & 0.12 & 88 & 1.50 & 0.95 \\
 Coniferous forest & 0.94 & 0.37 & 61 & 0.30 & 69 & 1.19 & 0.95 \\
 \bottomrule
 \end{tabular}
+\caption{Recovery of the residual dNBR. $R_0$: deseasonalised deficit in September 2023; $R_{12}$, $P_{12}$ (\%): observed mean deficit and recovered fraction over the last 12 months; $R_\infty$, $P_\infty$ (\%): projected plateau; $\tau$ in years. Top: natural vegetation pooled, by severity. Bottom: high severity, by vegetation type.}
+\label{tab:fit}
 \end{table}
 
 Among vegetation types, the contrast is between broadleaf forest, dominated by oaks that resprout from stumps and roots (80\% recovered, 95\% projected), and coniferous forest, dominated by pines that must regenerate from seed (61\% recovered, 69\% projected). Conifers are the only type with a large projected plateau deficit (0.30), and their summer deficit hardly decreased between 2025 and 2026 (0.43 and 0.41), which suggests that regeneration is slow or failing after crown fire. Grassland recovers fastest ($\tau\approx0.9$~yr), followed by shrubland, as expected for vegetation with short life cycles; mixed forest lags behind (72\%).
@@ -185,8 +186,6 @@ The monthly residuals around the model in Fig.~\ref{fig:model} are not noise: ev
 
 \begin{table}[t]
 \centering\small
-\caption{Mean residual dNBR in spring and late summer, high severity.}
-\label{tab:season}
 \setlength{\tabcolsep}{4pt}
 \begin{tabular}{@{}lrrrrrr@{}}
 \toprule
@@ -202,6 +201,8 @@ Mixed forest & 0.69 & 0.20 & 0.16 & 0.62 & 0.42 & 0.36 \\
 Coniferous & 0.59 & 0.25 & 0.20 & 0.59 & 0.43 & 0.42 \\
 \bottomrule
 \end{tabular}
+\caption{Mean residual dNBR in spring and late summer, high severity.}
+\label{tab:season}
 \end{table}
 
 The ground-cover indicators tell the same story from the other side (Fig.~\ref{fig:soil}). Right after the fire the share of surface classified as bare soil rose by 80--85 percentage points over the control in the high-severity class, and BSI by 0.5. Both declined over the following two years, but in summer 2026 an excess of bare soil of 10--48 points and a BSI excess of 0.08--0.21 remain. BSI increases steadily with severity; the bare-soil fraction does not (see the discussion). These areas stay the most exposed to erosion with the autumn rains. Freshly deposited ash was mostly classified by SCL as \emph{not vegetated} rather than as \emph{dark area}, so the ash stage cannot be separated from the bare-soil stage.
@@ -221,8 +222,6 @@ Spatially, ERA5-Land provides only about 20 distinct cells over the burnt area, 
 
 \begin{table}[t]
 \centering\small
-\caption{Spatial-block cross-validation of the 2026 recovered fraction: $R^2_\mathrm{cv}$ of position alone and gain $\Delta R^2_\mathrm{cv}$ of each factor.}
-\label{tab:cv}
 \setlength{\tabcolsep}{3.5pt}
 \begin{tabular}{@{}lrrrrr@{}}
 \toprule
@@ -234,6 +233,8 @@ Shrubland & 0.012 & 0.058 & 0.000 & 0.017 & $-$0.012 \\
 Grassland & 0.044 & 0.012 & $-$0.008 & 0.007 & 0.149 \\
 \bottomrule
 \end{tabular}
+\caption{Spatial-block cross-validation of the 2026 recovered fraction: $R^2_\mathrm{cv}$ of position alone and gain $\Delta R^2_\mathrm{cv}$ of each factor.}
+\label{tab:cv}
 \end{table}
 
 \section{Discussion and Conclusions}
