@@ -1,6 +1,6 @@
 # Rivegetazione dopo l'incendio di Alexandroupolis–Evros (2023): sintesi dei risultati
 
-*Documento di sintesi per la relazione d'esame. Dettagli di metodo in `docs/01`–`04`, codice e figure nei notebook 01–03. Valori dell'esecuzione del 14/12/2026.*
+*Documento di sintesi per la relazione d'esame. Dettagli di metodo in `docs/01`–`04`, codice e figure nei notebook 01–03. Valori dell'esecuzione del 28/12/2026.*
 
 ---
 
@@ -32,7 +32,7 @@
 3. **Recupero:** per ogni strato e mese, il **dNBR residuo** R(t):
    - si toglie la stagionalità pre-incendio;
    - si toglie l'anomalia del controllo dello stesso tipo di vegetazione.
-4. **Dinamica:** modello con asintoto R(t) = R∞ + (R₀ − R∞)·e^(−t/τ), più un confronto tra primavera e fine estate.
+4. **Dinamica:** modello con asintoto e ciclo annuale, R(t) = R∞ + (R₀ − R∞)·e^(−t/τ) + a·cos(2πt) + b·sin(2πt). Si riportano la % recuperata **osservata** negli ultimi 12 mesi e quella **proiettata** al plateau, più un confronto tra primavera e fine estate.
 5. **Copertura del suolo:** eccesso di suolo nudo (SCL 5), di aree scure (SCL 2) e di BSI rispetto al controllo.
 6. **Verifiche** dei fattori esclusi: validazione incrociata a blocchi spaziali di 5 km e curve per terzili.
 
@@ -47,23 +47,25 @@
 
 ### D2 – Recupero
 
-| Severità alta | Plateau R∞ (dNBR) | % recuperata al plateau | τ (anni) |
-|---|---|---|---|
-| Latifoglie | 0.11 | 89% | 1.15 |
-| Arbusteti e macchia | 0.13 | 85% | 0.88 |
-| Prati e pascoli | 0.16 | 82% | 0.68 |
-| Bosco misto | 0.19 | 82% | 1.17 |
-| Conifere | 0.33 | 67% | 0.91 |
-| **Tutta la vegetazione naturale** | **0.13** | **86%** | **1.05** |
+| Severità alta | Deficit osservato, ultimi 12 mesi | % recuperata osservata | Plateau R∞ (proiezione) | % al plateau (proiezione) | τ (anni) |
+|---|---|---|---|---|---|
+| Prati e pascoli | 0.15 | 82% | 0.11 | 86% | 0.91 |
+| Arbusteti e macchia | 0.16 | 81% | 0.09 | 89% | 1.09 |
+| Latifoglie | 0.19 | 80% | 0.05 | 95% | 1.40 |
+| Bosco misto | 0.27 | 72% | 0.12 | 88% | 1.50 |
+| Conifere | 0.37 | 61% | 0.30 | 69% | 1.19 |
+| **Tutta la vegetazione naturale** | **0.20** | **79%** | **0.09** | **91%** | **1.28** |
 
-- **Fase rapida (τ ≈ 1 anno), poi plateau.** Il plateau corrisponde soprattutto alla **chioma arborea mancante**.
-- **Tipo di vegetazione.** È il fattore decisivo dopo la severità: le querce ricacciano, i pini devono ripartire dal seme. Il deficit estivo delle conifere non scende più tra 2025 e 2026 (0.43 → 0.41).
+- **Fase rapida, poi rallentamento.** Dopo tre anni la classe alta ha recuperato il **79%** del deficit iniziale (0.93 → 0.20). Il deficit sta ancora calando: il modello proietta un plateau del 91% con τ ≈ 1.3 anni, ma è un'estrapolazione. Il deficit residuo corrisponde soprattutto alla **chioma arborea mancante**.
+- **Per classe di severità** (osservato, ultimi 12 mesi): 79% alta, 74% moderata-alta, 56% moderata-bassa, 53% bassa. Nelle classi moderate di latifoglie e bosco misto la discesa è ancora quasi lineare e il plateau non è stimabile.
+- **Tipo di vegetazione.** È il fattore decisivo dopo la severità: le querce ricacciano, i pini devono ripartire dal seme. Le conifere sono le uniche con un deficit di plateau alto (0.30), e il loro deficit estivo quasi non scende tra 2025 e 2026 (0.43 → 0.41).
 - **Stagionalità.**
   - In **primavera 2026** il deficit della classe alta è solo 0.11, perché erbe e arbusti hanno riportato il verde.
   - A **fine estate** è 0.27, perché lo strato erbaceo secca e la copertura sempreverde manca.
+  - L'NDVI è avanti all'NBR nelle classi bassa (+19 punti) e moderata-bassa (+9), segno di uno strato erbaceo; non nella moderata-alta (−8). Nella classe alta i tre indici concordano (74–78%).
 - **Severità bassa nei boschi:** deficit quasi fermo (0.15 → 0.13). Probabile mortalità ritardata.
 - **Mappa per pixel, settembre 2026:** mediana del 67% recuperato. 18.200 ha su 73.600 sono sopra l'80%.
-- **Suolo scoperto:** a fine estate 2026 resta un eccesso di suolo nudo di 10–48 punti percentuali rispetto al controllo. Il BSI cresce con la severità (da +0.08 a +0.21).
+- **Suolo scoperto:** a fine estate 2026 resta un eccesso di suolo nudo rispetto al controllo di 10, 27, 48 e 31 punti percentuali dalla classe bassa all'alta: non è monotono con la severità. Il BSI invece cresce con la severità (da +0.08 a +0.21).
 
 ### D3 – Clima
 
@@ -79,16 +81,16 @@ Il ritmo del recupero dipende soprattutto dal tempo trascorso dall'incendio. Con
 
 | Fattore | Evidenza | Decisione |
 |---|---|---|
-| Esposizione | Plateau 0.13–0.16 tra nord, est, sud e ovest | Effetto non rilevante |
-| Suolo (SoilGrids) | Terzili quasi sovrapposti; ΔR²cv 0.01–0.06 (2 tipi di vegetazione su 4 sopra 0.02) | Escluso dalla stratificazione; debole effetto del carbonio organico |
+| Esposizione | Deficit osservato 0.17 (sud) – 0.23 (nord), 74–79% recuperato; opposto all'atteso | Effetto piccolo, non usato |
+| Suolo (SoilGrids) | Terzili quasi sovrapposti; ΔR²cv 0.01–0.06 (2 tipi di vegetazione su 4 sopra 0.02). Il terzile basso di carbonio organico ha un deficit minore, ma solo perché partiva da un danno minore (in % recuperata ≤ 3 punti) | Escluso dalla stratificazione |
 | Pioggia nello spazio | ΔR²cv ≤ 0 in 3 tipi di vegetazione su 4 | Usata solo nel tempo |
-| Agricolo | Calo estivo da mietitura (0.23–0.25 contro 0.00–0.02); campi bruciati uguali ai non bruciati dal 2025 | Escluso |
-| Severità | ΔR²cv 0.13–0.18 (tranne arbusteti) | Fattore principale |
+| Agricolo | Calo estivo da mietitura (0.23–0.25 contro 0.00–0.02). Dal 2025 resta un deficit di NDVI di −0.08 rispetto ai campi non bruciati (−0.16 nella vegetazione naturale): convergenza solo parziale, per i mosaici CORINE | Escluso (serie dominata dal calendario agricolo) |
+| Severità | ΔR²cv 0.13–0.18 (tranne arbusteti), in parte meccanico: la % recuperata è divisa per il deficit iniziale | Fattore principale |
 
 ## 5. Limiti
 
 - **CORINE** ha 100 m di risoluzione e un'unità minima di 25 ha: le conifere sono probabilmente sottostimate.
-- Ci sono **solo tre anni** dopo l'incendio: il plateau potrebbe essere solo una fase.
+- Ci sono **solo tre anni** dopo l'incendio: i plateau sono proiezioni, e in alcuni strati non sono stimabili.
 - Non ci sono **dati di campo** (CBI, rinnovazione), e gli interventi dopo l'incendio non sono noti.
 - Gli **indici spettrali** misurano copertura e verde, non la struttura del bosco.
 - La **SCL** è una classificazione automatica, con artefatti stagionali.

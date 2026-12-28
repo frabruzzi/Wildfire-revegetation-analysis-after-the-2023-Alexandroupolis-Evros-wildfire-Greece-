@@ -222,15 +222,28 @@ def pixel_deficit(cfg, month, index, control, pre_years=(2019, 2020, 2021, 2022)
     return -pixel_anomaly(cfg, [month], index, control, pre_years=pre_years)
 
 
-def fit_asymptotic(res, fire_start, index="nbr", tau_grid=None):
-    """Recovery model with an asymptote for each stratum: R(t) = R_inf + (R0 − R_inf) · exp(−t / tau).
+def fit_asymptotic(res, fire_start, index="nbr", tau_grid=None, seasonal=True):
+    """Recovery model with an asymptote and an annual cycle for each stratum:
+
+        R(t) = R_inf + (R0 − R_inf) · exp(−t / tau) + a · cos(2πt) + b · sin(2πt)
 
     - tau: characteristic time of the fast phase (years); t_half = tau · ln 2 is the time needed to halve
       the distance from the plateau;
-    - R_inf: plateau deficit, the part not recovered in the fast phase (for NBR: missing canopy);
-    - P_inf: % recovered at the plateau = 100 · (1 − R_inf / R0).
-    For a fixed tau the model is linear in (R_inf, R0 − R_inf): they are fitted by least squares and the
-    tau with the smallest error on a grid is chosen (no scipy needed).
+    - R_inf: plateau deficit (annual mean, without the seasonal cycle), the part not recovered in the
+      fast phase (for NBR: missing canopy);
+    - R0: deseasonalised deficit at t = 0 (first month after the fire); R0_obs is the observed value;
+    - P_inf: % recovered at the plateau = 100 · (1 − R_inf / R0);
+    - R_last12, P_last12: observed mean deficit over the last 12 months and the matching % recovered
+      (no extrapolation: the reference against which the projected plateau should be read);
+    - plateau_ok: False if tau falls on the edge of the grid or R_inf is outside [0, R0]: the decline is
+      still close to linear and three years of data cannot locate a plateau;
+    - season_amp = sqrt(a² + b²): half the spring–summer swing of the deficit. After the fire the deficit
+      is low in spring and high in late summer; without this term the seasonal swing, sampled unevenly
+      at the ends of the series, would bias R_inf and tau.
+    t is in years from the first month after the fire, so cos/sin(2πt) describe a 12-month cycle.
+    For a fixed tau the model is linear in its coefficients: they are fitted by least squares and the
+    tau with the smallest error on a grid is chosen (no scipy needed). The returned curves are
+    (months, trend without seasonal cycle, full model).
     """
     tau_grid = np.geomspace(0.05, 10, 300) if tau_grid is None else tau_grid
     first_post = (pd.Timestamp(fire_start) + pd.offsets.MonthBegin(1)).normalize()
@@ -241,18 +254,27 @@ def fit_asymptotic(res, fire_start, index="nbr", tau_grid=None):
             continue
         t = (g.month - first_post).dt.days.values / 365.25
         R = g.R.values
+        season = np.column_stack([np.cos(2 * np.pi * t), np.sin(2 * np.pi * t)]) if seasonal else np.empty((len(t), 0))
         best = None
         for tau in tau_grid:
-            X = np.column_stack([np.ones_like(t), np.exp(-t / tau)])
+            X = np.column_stack([np.ones_like(t), np.exp(-t / tau), season])
             coef, *_ = np.linalg.lstsq(X, R, rcond=None)
             sse = ((R - X @ coef) ** 2).sum()
             if best is None or sse < best[0]:
-                best = (sse, tau, coef)
-        sse, tau, (r_inf, amp) = best
+                best = (sse, tau, coef, X)
+        sse, tau, coef, X = best
+        r_inf, amp = coef[:2]
         r0 = r_inf + amp
         r2 = 1 - sse / ((R - R.mean()) ** 2).sum()
-        rows.append(dict(stratum=st, R0=r0, R_inf=r_inf, P_inf=100 * (1 - r_inf / r0) if r0 > 0 else np.nan,
-                         tau_years=tau, t_half_years=tau * np.log(2), R2_fit=r2,
-                         tau_at_limit=bool(np.isclose(tau, tau_grid[[0, -1]]).any())))
-        curves[st] = (g.month.values, r_inf + amp * np.exp(-t / tau))
+        at_limit = bool(np.isclose(tau, tau_grid[[0, -1]]).any())
+        r_last12 = R[-12:].mean()          # a full annual cycle: observed level without the seasonal swing
+        rows.append(dict(stratum=st, R0=r0, R0_obs=R[0] if g.month.iloc[0] == first_post else np.nan,
+                         R_last12=r_last12, P_last12=100 * (1 - r_last12 / r0) if r0 > 0 else np.nan,
+                         R_inf=r_inf, P_inf=100 * (1 - r_inf / r0) if r0 > 0 else np.nan,
+                         tau_years=tau, t_half_years=tau * np.log(2),
+                         season_amp=float(np.hypot(*coef[2:4])) if seasonal else 0.0, R2_fit=r2,
+                         tau_at_limit=at_limit,
+                         # plateau identified only if tau is inside the grid and 0 <= R_inf <= R0
+                         plateau_ok=bool(not at_limit and 0 <= r_inf <= r0)))
+        curves[st] = (g.month.values, r_inf + amp * np.exp(-t / tau), X @ coef)
     return pd.DataFrame(rows).set_index("stratum"), curves

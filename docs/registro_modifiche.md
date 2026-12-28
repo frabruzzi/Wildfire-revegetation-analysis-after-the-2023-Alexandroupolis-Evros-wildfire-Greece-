@@ -115,3 +115,22 @@ Risultato: SoilGrids e mappe ERA5 scaricati (CORINE e DEM erano già presenti e 
 - `data/processed/soilgrids_0-15cm.tif` riscaricato: 93,2 % di pixel validi (il resto è mare), argilla 11,7–47,6 %, sabbia 20,0–55,9 %, carbonio organico 16,3–76,8 g/kg, scheletro 9,0–24,3 % vol.
 
 Il metodo non cambia (media pesata 0–15 cm, ricampionamento bilineare sulla griglia a 20 m).
+
+## 7. Revisione di metodo e testi (28/12/2026)
+
+Dopo un controllo di codice e risultati dei notebook.
+
+**Modello di recupero** (`src/wildfire/recovery.py`, `fit_asymptotic`). Aggiunto un ciclo annuale (coseno e seno) al modello con asintoto, che resta lineare per τ fissato. Nuove colonne: `R0_obs` (deficit osservato a settembre 2023), `R_last12` e `P_last12` (deficit e % recuperata osservati negli ultimi 12 mesi), `season_amp` (ampiezza del ciclo stagionale) e `plateau_ok` (plateau stimabile). Le curve restituite sono (mesi, trend, modello completo). Motivo ed effetto sui risultati in `docs/04_recupero.md`, sezione 4.4.
+
+**Media mobile** (notebook 03, funzione `roll`): `min_periods` da 6 a 12, quindi solo finestre complete. Toglie la falsa "risalita" del 2026 al bordo della serie.
+
+**Testi corretti** (notebook 03, `docs/04`, `docs/05`, report):
+- NDVI "10 punti avanti all'NBR nelle classi moderate": vale per la classe moderata-bassa (+9), non per la moderata-alta (−8);
+- verifica agricola, criterio 2: si confronta la variazione della differenza (−0.08 nei campi, −0.16 nella vegetazione naturale), non la differenza con zero; l'esclusione si regge sul criterio 1;
+- ΔR²cv di suolo e pioggia in `docs/04` aggiornati al piano lineare (erano quelli del polinomio di 3° grado);
+- effetto del carbonio organico: è un danno iniziale minore, non un recupero più rapido;
+- segno della formula del deficit per pixel (notebook 03, sezione 5);
+- limite aggiunto: il ΔR²cv della severità è in parte meccanico, perché la % recuperata è divisa per il deficit iniziale.
+- tolti i rimandi alla bozza e alle versioni precedenti dai testi dei notebook 02 e 03 (restano qui e nei docs, dove servono a spiegare le scelte) e dal report, tranne l'introduzione, che presenta il lavoro come revisione.
+
+Notebook 03 rieseguito per intero; figure e CSV in `data/processed/` rigenerati.
