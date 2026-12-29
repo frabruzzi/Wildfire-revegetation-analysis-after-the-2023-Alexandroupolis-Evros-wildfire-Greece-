@@ -62,7 +62,7 @@
 - **Stagionalità.**
   - In **primavera 2026** il deficit della classe alta è solo 0.11, perché erbe e arbusti hanno riportato il verde.
   - A **fine estate** è 0.27, perché lo strato erbaceo secca e la copertura sempreverde manca.
-  - L'NDVI è avanti all'NBR nelle classi bassa (+19 punti) e moderata-bassa (+9), segno di uno strato erbaceo; non nella moderata-alta (−8). Nella classe alta i tre indici concordano (74–78%).
+  - P_last12 per NBR / NDVI / NDMI (stesso denominatore R₀ del modello): alta 79 / 76 / 78%, moderata-alta 74 / 69 / 73%, moderata-bassa 56 / 63 / 55%, bassa 53 / 67 / 50%. L'NDVI è avanti all'NBR nelle classi bassa (+14 punti) e moderata-bassa (+7), segno di uno strato erbaceo; non nella moderata-alta (−6). Nella classe alta i tre indici concordano (76–79%).
 - **Severità bassa nei boschi:** deficit quasi fermo (0.15 → 0.13). Probabile mortalità ritardata.
 - **Mappa per pixel, settembre 2026:** mediana del 67% recuperato. 18.200 ha su 73.600 sono sopra l'80%.
 - **Suolo scoperto:** a fine estate 2026 resta un eccesso di suolo nudo rispetto al controllo di 10, 27, 48 e 31 punti percentuali dalla classe bassa all'alta: non è monotono con la severità. Il BSI invece cresce con la severità (da +0.08 a +0.21).
@@ -83,7 +83,7 @@ Il ritmo del recupero dipende soprattutto dal tempo trascorso dall'incendio. Con
 |---|---|---|
 | Esposizione | Deficit osservato 0.17 (sud) – 0.23 (nord), 74–79% recuperato; opposto all'atteso | Effetto piccolo, non usato |
 | Suolo (SoilGrids) | Terzili quasi sovrapposti; ΔR²cv 0.01–0.06 (2 tipi di vegetazione su 4 sopra 0.02). Il terzile basso di carbonio organico ha un deficit minore, ma solo perché partiva da un danno minore (in % recuperata ≤ 3 punti) | Escluso dalla stratificazione |
-| Pioggia nello spazio | ΔR²cv ≤ 0 in 3 tipi di vegetazione su 4 | Usata solo nel tempo |
+| Pioggia nello spazio | ΔR²cv ≤ 0 in 3 tipi di vegetazione su 4; +0.05 nelle latifoglie, probabilmente un gradiente spaziale (circa 20 celle ERA5) | Usata solo nel tempo |
 | Agricolo | Calo estivo da mietitura (0.23–0.25 contro 0.00–0.02). Dal 2025 resta un deficit di NDVI di −0.08 rispetto ai campi non bruciati (−0.16 nella vegetazione naturale): convergenza solo parziale, per i mosaici CORINE | Escluso (serie dominata dal calendario agricolo) |
 | Severità | ΔR²cv 0.13–0.18 (tranne arbusteti), in parte meccanico: la % recuperata è divisa per il deficit iniziale | Fattore principale |
 
@@ -94,6 +94,8 @@ Il ritmo del recupero dipende soprattutto dal tempo trascorso dall'incendio. Con
 - Non ci sono **dati di campo** (CBI, rinnovazione), e gli interventi dopo l'incendio non sono noti.
 - Gli **indici spettrali** misurano copertura e verde, non la struttura del bosco.
 - La **SCL** è una classificazione automatica, con artefatti stagionali.
+- **Regressione verso la media**: gli strati sono definiti sullo stesso dNBR di settembre 2023 che fissa R₀; i pixel finiti in una classe in parte per rumore tornano verso il loro valore vero, e il recupero apparente risulta un po' gonfiato, soprattutto nella classe bassa vicino alla soglia 0.10.
+- **Offset unico del dNBR**: sottostima di circa 0.05 la severità delle praterie (offset proprio 0.001 contro 0.047).
 
 ## 6. Bibliografia essenziale
 

@@ -42,7 +42,7 @@ L'anello va da 500 m a 2 km fuori dal perimetro, escluso l'incendio precedente, 
 *Perché:*
 - i 500 m evitano i pixel misti e gli errori di bordo del perimetro;
 - l'esclusione dei campi coltivati risolve il problema 3 della bozza, perché la loro fenologia (aratura, raccolto) non dice nulla sul bosco;
-- il notebook mostra anche l'offset per gruppo di vegetazione. Se i valori fossero molto diversi, servirebbe un offset per gruppo.
+- il notebook mostra anche l'offset per gruppo di vegetazione: 0.056 latifoglie, 0.033 conifere, 0.039 bosco misto, 0.042 arbusteti, 0.001 praterie. Con l'offset unico (+0.047) il dNBR corretto delle **praterie è sottostimato** di circa 0.05 (parte di esse finisce in una classe più bassa), quello delle latifoglie è appena sovrastimato. Si tiene l'offset unico perché le praterie sono solo il 4% dell'area bruciata e il recupero non ne risente: il deficit usa il controllo dello stesso tipo di vegetazione. Resta un limite delle classi di severità delle praterie.
 
 ## 3.5 Indici di severità
 

@@ -234,7 +234,8 @@ def fit_asymptotic(res, fire_start, index="nbr", tau_grid=None, seasonal=True):
     - R0: deseasonalised deficit at t = 0 (first month after the fire); R0_obs is the observed value;
     - P_inf: % recovered at the plateau = 100 · (1 − R_inf / R0);
     - R_last12, P_last12: observed mean deficit over the last 12 months and the matching % recovered
-      (no extrapolation: the reference against which the projected plateau should be read);
+      (no extrapolation: the reference against which the projected plateau should be read). P_last12 is
+      divided by the deseasonalised R0, not by R0_obs, so neither term carries a seasonal phase;
     - plateau_ok: False if tau falls on the edge of the grid or R_inf is outside [0, R0]: the decline is
       still close to linear and three years of data cannot locate a plateau;
     - season_amp = sqrt(a² + b²): half the spring–summer swing of the deficit. After the fire the deficit

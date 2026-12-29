@@ -134,3 +134,12 @@ Dopo un controllo di codice e risultati dei notebook.
 - tolti i rimandi alla bozza e alle versioni precedenti dai testi dei notebook 02 e 03 (restano qui e nei docs, dove servono a spiegare le scelte) e dal report, tranne l'introduzione, che presenta il lavoro come revisione.
 
 Notebook 03 rieseguito per intero; figure e CSV in `data/processed/` rigenerati.
+
+## 8. Secondo controllo dei risultati (29/12/2026)
+
+Controllo di coerenza tra i tre notebook (aree, tabelle, conclusioni). Nessun codice di calcolo cambiato, nessun notebook rieseguito; corretti solo testi e documentazione.
+
+- **Offset del dNBR per gruppo**: il report diceva che l'offset unico *sovrastima* la severità delle praterie; la sottostima (offset proprio 0.001 contro 0.047). Corretti report e `docs/03`.
+- **Confronto NDVI/NBR**: i valori citati (+19, +9, −8 punti, 74–78%) dividevano per l'R₀ osservato di settembre 2023, mentre `P_last12` di NBR divide per l'R₀ del modello. Ricalcolati con lo stesso denominatore: +14, +7, −6 punti, 76–79%. Corretti notebook 03 (conclusioni) e `docs/05`.
+- **Definizione di `P_last12`** esplicitata (denominatore R₀ destagionalizzato) in notebook 03, `docs/04`, `recovery.py` e report.
+- **Limiti aggiunti**: regressione verso la media nella definizione degli strati; ΔR²cv della pioggia +0.05 nelle latifoglie, probabilmente un gradiente spaziale.
